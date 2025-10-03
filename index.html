@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Steam O'yinlari — GameHub</title>
+  <meta name="description" content="Steamdagi mashhur va mustaqil o'yinlar to'plami. Faqat HTML va CSS bilan yaratilgan demo sayt." />
+
+  <style>
+    html {
+    scroll-behavior: smooth;
+    }
+
+    /* ========= Reset & Base ========= */
+    :root{
+      --bg:#0b0f17;
+      --card:#0f1724;
+      --muted:#9aa4b2;
+      --accent:#1db954; /* steamy green-ish */
+      --glass: rgba(255,255,255,0.04);
+      --maxw:1200px;
+      --radius:14px;
+      --gap:18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(29,185,84,0.06), transparent),
+                  linear-gradient(180deg,#071018 0%, #0b0f17 40%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:30px 18px;
+    }
+
+    .wrapper{max-width:var(--maxw);margin:0 auto}
+
+    /* ========= Header ========= */
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:30px;
+    }
+
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .mark{
+      width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#0bd56a,#0b7c4f);
+      display:grid;place-items:center;font-weight:700;color:#061217;font-size:20px;box-shadow:0 6px 18px rgba(11,117,79,0.18);
+    }
+    .brand{font-weight:700;font-size:18px}
+    .tag{font-size:13px;color:var(--muted)}
+
+    nav{display:flex;gap:14px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px;font-size:14px}
+    nav a:hover{background:var(--glass);color:#e9f7ef}
+
+    /* ========= Hero ========= */
+    .hero{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius:var(--radius); padding:28px;display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:center;margin-bottom:26px;box-shadow:0 8px 30px rgba(2,6,23,0.6);
+    }
+
+    .hero h1{margin:0;font-size:28px}
+    .hero p{color:var(--muted);margin-top:8px}
+    .search{
+      margin-top:18px;display:flex;gap:8px;align-items:center
+    }
+    .search input{
+      flex:1;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:14px;
+    }
+    .search .btn{padding:12px 14px;border-radius:12px;background:var(--accent);border:none;color:#051014;font-weight:700}
+
+    .stats{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:14px;border-radius:12px}
+    .stats .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .stat-big{font-weight:700;font-size:18px}
+    .stat-small{color:var(--muted);font-size:13px}
+
+    /* ========= Filters & Controls ========= */
+    .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+    .pill{padding:8px 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted);font-size:13px}
+    .pill.selected{background:linear-gradient(90deg, rgba(29,185,84,0.14), rgba(11,124,79,0.06));border:1px solid rgba(29,185,84,0.22);color:#dffae6}
+
+    /* ========= Grid ========= */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .thumb{height:170px;background-size:cover;background-position:center}
+    .content{padding:14px}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .title{font-weight:700}
+    .desc{color:var(--muted);font-size:13px;margin-bottom:12px;height:36px;overflow:hidden}
+    .badges{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;font-size:12px;color:var(--muted)}
+
+    /* ========= CSS modal using :target ========= */
+    .modal{
+      position:fixed;inset:0;display:grid;place-items:center;background:rgba(2,6,23,0.6);opacity:0;pointer-events:none;transition:opacity .18s ease;z-index:60
+    }
+    .modal:target{opacity:1;pointer-events:auto}
+    .modal-inner{width:min(900px,96%);background:linear-gradient(180deg,#071018,#0c1320);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03)}
+    .modal-grid{display:grid;grid-template-columns:350px 1fr;gap:14px}
+    .modal-thumb{height:220px;border-radius:10px;background-size:cover;background-position:center}
+    .close{display:inline-block;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.02);color:var(--muted);text-decoration:none}
+
+    /* ========= Footer ========= */
+    footer{margin-top:28px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+
+    /* ========= Responsive ========= */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .modal-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:620px){
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+      nav{order:2}
+    }
+
+    /* subtle hover animation */
+    .card{transition:transform .25s cubic-bezier(.2,.9,.2,1), box-shadow .25s}
+    .card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(2,6,23,0.6)}
+
+    /* big hero accent */
+    .hero-cta{display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#12b36e);color:#041313;font-weight:700;text-decoration:none}
+
+    /* small utilities */
+    .muted{color:var(--muted)}
+    .row-between{display:flex;justify-content:space-between;align-items:center}
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="logo">
+        <div class="mark">GH</div>
+        <div>
+          <div class="brand">GameHub</div>
+          <div class="tag">Steam o'yinlari uchun oddiy demo</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#popular">Mashhur</a>
+        <a href="#indie">Indie</a>
+        <a href="#rpg">RPG</a>
+        <a href="#sim">Simulyator</a>
+        <a href="#contact">Bog'lanish</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Steam o'yinlari to'plami — yangi va klassiklar</h1>
+          <p>GameHub — Steamdagi o'yinlar haqida ma'lumot beruvchi soddalashtirilgan demo sahifa. Faqat HTML va CSS ishlatilgan.</p>
+
+          <div class="search" role="search">
+            <input placeholder="O'yin, janr yoki kalit so'z qidiring... (faqat demo)" />
+            <button class="btn">Qidir</button>
+          </div>
+
+          <div class="controls" style="margin-top:16px">
+            <span class="pill selected">Barchasi</span>
+            <span class="pill">Aksiya</span>
+            <span class="pill">Yangi</span>
+            <span class="pill">Tungi chegirma</span>
+            <span class="pill">Multiplayer</span>
+            <span class="pill">Singleplayer</span>
+          </div>
+
+          <div style="margin-top:18px" class="muted">Qayd: bu sahifa faqat HTML va CSS misoli — dinamik qidiruv yoki filtr faqat JavaScript bilan bo'lardi.</div>
+        </div>
+
+        <aside class="stats">
+          <div class="row">
+            <div>
+              <div class="stat-big">2,482</div>
+              <div class="stat-small">Mavjud o'yinlar</div>
+            </div>
+            <div>
+              <div class="stat-big">18,341</div>
+              <div class="stat-small">Foydalanuvchi sharhlari</div>
+            </div>
+          </div>
+
+          <div class="row" style="align-items:center">
+            <div class="stat-small">So'nggi yangilanish: <strong>2025-10-03</strong></div>
+            <a class="hero-cta" href="#popular">Mashhurlarni ko'rish</a>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Grid of games -->
+      <section style="margin-top:14px">
+        <div class="row-between" style="margin-bottom:12px">
+          <h2 id="popular" style="margin:0">Mashhur o'yinlar</h2>
+          <div class="muted">Ko'proq qarash uchun karta ustiga bosing</div>
+        </div>
+
+        <div class="grid">
+
+          <!-- Card 1 -->
+          <article class="card">
+            <a href="#modal-warframe" style="text-decoration:none;color:inherit">
+              <div class="thumb" style="background-image:url('https://cdn.cloudflare.steamstatic.com/steam/apps/230410/ss_0b54e313f6ac8b8c0b6f0e2a8a8c7e7a1a4f7f3a.1920x1080.jpg?t=1690000000')"></div>
+              <div class="content">
+                <div class="meta">
+                  <div class="title">Warframe (demo)</div>
+                  <div class="muted">Free</div>
+                </div>
+                <div class="desc">Tezkor kooperativ o'yin — futuristik qahramonlar, moslashuvchan janglar va mukammal modifikatsiya.</div>
+                <div class="badges">
+                  <span class="badge">Action</span>
+                  <span class="badge">Co-op</span>
+                  <span class="badge">MMO</span>
+                </div>
+              </div>
+            </a>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="card">
+            <a href="#modal-cyber" style="text-decoration:none;color:inherit">
+              <div class="thumb" style="background-image:url('https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/ss_3f6f6f6e3a7c9b9a3c4d1b2f3a7c9f8a8b2c2d2e.1920x1080.jpg?t=1680000000')"></div>
+              <div class="content">
+                <div class="meta">
+                  <div class="title">Cyber City — Neon Night</div>
+                  <div class="muted">$24.99</div>
+                </div>
+                <div class="desc">Kiberpunk RPG — shahar va fraksiyalar bilan to'ldirilgan ochiq dunyo.</div>
+                <div class="badges"><span class="badge">RPG</span><span class="badge">Open World</span></div>
+              </div>
+            </a>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="card">
+            <a href="#modal-eco" style="text-decoration:none;color:inherit">
+              <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1528747045269-390fe33c19d0?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div class="content">
+                <div class="meta">
+                  <div class="title">Farming Sky</div>
+                  <div class="muted">$9.99</div>
+                </div>
+                <div class="desc">Yengil agrar simulyator — dehqonchilik, sovrinlar va kutubxonalar.</div>
+                <div class="badges"><span class="badge">Sim</span><span class="badge">Family</span></div>
+              </div>
+            </a>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="card">
+            <a href="#modal-survivor" style="text-decoration:none;color:inherit">
+              <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1549887534-9a6f5aa7b06f?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div class="content">
+                <div class="meta">
+                  <div class="title">Iskana: Survivor</div>
+                  <div class="muted">$14.99</div>
+                </div>
+                <div class="desc">Jangovar hayotiylik — ochlik, qurilish va sirli xaritalar.</div>
+                <div class="badges"><span class="badge">Survival</span><span class="badge">Multiplayer</span></div>
+              </div>
+            </a>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="card">
+            <a href="#modal-puzzle" style="text-decoration:none;color:inherit">
+              <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div class="content">
+                <div class="meta">
+                  <div class="title">Quantum Puzzles</div>
+                  <div class="muted">$7.50</div>
+                </div>
+                <div class="desc">Aqliy jumboqlar va noan'anaviy mexanika — qisqa lekin mantiqiy bosqichlar.</div>
+                <div class="badges"><span class="badge">Puzzle</span><span class="badge">Singleplayer</span></div>
+              </div>
+            </a>
+          </article>
+
+          <!-- Card 6 -->
+          <article class="card">
+            <a href="#modal-racing" style="text-decoration:none;color:inherit">
+              <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1518098268026-4e89f6a3b1c7?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div class="content">
+                <div class="meta">
+                  <div class="title">Apex Racers</div>
+                  <div class="muted">$19.99</div>
+                </div>
+                <div class="desc">Tezkor poyga — moslashuvchan treklar, custom avtomobillar va online liq poygalar.</div>
+                <div class="badges"><span class="badge">Racing</span><span class="badge">Competitive</span></div>
+              </div>
+            </a>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Sections for other genres (anchors) -->
+      <section style="margin-top:30px">
+        <h3 id="indie">Indie tanlovi</h3>
+        <p class="muted">Indie o'yinlar — kichik jamoalar va ijodiy loyihalar. Quyida misollar.</p>
+
+        <div class="grid" style="margin-top:12px">
+          <!-- smaller cards re-used to show variety -->
+          <article class="card">
+            <a href="#modal-puzzle"><div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1502139214982-883f0bd1d3a8?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div class="content"><div class="meta"><div class="title">Tiny Planet</div><div class="muted">$4.99</div></div>
+                <div class="desc">Aralashtirilgan platformer — yarim hazil va yarim romantika.</div>
+                <div class="badges"><span class="badge">Indie</span></div>
+              </div></a>
+          </article>
+
+          <article class="card"><a href="#modal-eco"><div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1400&q=60')"></div>
+            <div class="content"><div class="meta"><div class="title">Station Chef</div><div class="muted">$6.99</div></div>
+              <div class="desc">Restoran boshqaruvi va kichik kvestlar.</div>
+              <div class="badges"><span class="badge">Casual</span></div>
+            </div></a></article>
+
+          <article class="card"><a href="#modal-survivor"><div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1400&q=60')"></div>
+            <div class="content"><div class="meta"><div class="title">Echoes</div><div class="muted">$11.00</div></div>
+              <div class="desc">Atmosferik sarguzasht — qisqa, lekin unutilmas hikoya.</div>
+              <div class="badges"><span class="badge">Narrative</span></div>
+            </div></a></article>
+        </div>
+      </section>
+
+      <!-- CSS-only modals for details (anchors) -->
+      <div id="modal-warframe" class="modal">
+        <div class="modal-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0">Warframe — demo</h3>
+            <a class="close" href="#">Yopish ✕</a>
+          </div>
+          <div class="modal-grid">
+            <div>
+              <div class="modal-thumb" style="background-image:url('https://cdn.cloudflare.steamstatic.com/steam/apps/230410/ss_0b54e313f6ac8b8c0b6f0e2a8a8c7e7a1a4f7f3a.1920x1080.jpg?t=1690000000')"></div>
+              <div style="margin-top:10px;color:var(--muted)">Platforma: PC (Steam) • Janr: Action / MMO • Narx: Bepul</div>
+            </div>
+            <div>
+              <p class="muted">Warframe — tezkor onlayn kooperativ harakat o'yini. Ushbu demo sahifa misol uchun rasmlar ishlatadi. O'yin haqidagi batafsil ma'lumotni Steam sahifasida topishingiz mumkin.</p>
+              <h4 style="margin-top:12px">Xususiyatlar</h4>
+              <ul class="muted">
+                <li>Ko'p qahramonli modifikatsiyalar</li>
+                <li>Doimiy yangilanib boruvchi tarkib</li>
+                <li>Guild va co-op tizimi</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-cyber" class="modal">
+        <div class="modal-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0">Cyber City — Neon Night</h3>
+            <a class="close" href="#">Yopish ✕</a>
+          </div>
+          <div class="modal-grid">
+            <div>
+              <div class="modal-thumb" style="background-image:url('https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/ss_3f6f6f6e3a7c9b9a3c4d1b2f3a7c9f8a8b2c2d2e.1920x1080.jpg?t=1680000000')"></div>
+              <div style="margin-top:10px;color:var(--muted)">Platforma: PC (Steam) • Janr: RPG • Narx: $24.99</div>
+            </div>
+            <div>
+              <p class="muted">Kiberpunk janrida ochiq dunyo RPG. Dialoglar, fraksiyalar va kinoveslar bilan to'ldirilgan sarguzasht.</p>
+              <h4 style="margin-top:12px">Xususiyatlar</h4>
+              <ul class="muted"><li>Ochiq dunyo</li><li>Ko'p final</li><li>Custom qahramon</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-eco" class="modal">
+        <div class="modal-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0">Farming Sky</h3>
+            <a class="close" href="#">Yopish ✕</a>
+          </div>
+          <div class="modal-grid">
+            <div>
+              <div class="modal-thumb" style="background-image:url('https://images.unsplash.com/photo-1528747045269-390fe33c19d0?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div style="margin-top:10px;color:var(--muted)">Platforma: PC • Janr: Simulyator • Narx: $9.99</div>
+            </div>
+            <div>
+              <p class="muted">Yengil agrar simulyator — ishchilarni boshqarish, sug'orish va bozor bilan ishlash.</p>
+              <h4 style="margin-top:12px">Xususiyatlar</h4>
+              <ul class="muted"><li>Sevimli merchlar</li><li>Sezilarli iqtisod</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-survivor" class="modal">
+        <div class="modal-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0">Iskana: Survivor</h3>
+            <a class="close" href="#">Yopish ✕</a>
+          </div>
+          <div class="modal-grid">
+            <div>
+              <div class="modal-thumb" style="background-image:url('https://images.unsplash.com/photo-1549887534-9a6f5aa7b06f?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div style="margin-top:10px;color:var(--muted)">Platforma: PC • Janr: Survival • Narx: $14.99</div>
+            </div>
+            <div>
+              <p class="muted">Qiyin hayotiylik, resurslarni boshqarish va craft tizimlari.</p>
+              <h4 style="margin-top:12px">Xususiyatlar</h4>
+              <ul class="muted"><li>Craft</li><li>Multiplayer</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-puzzle" class="modal">
+        <div class="modal-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0">Quantum Puzzles</h3>
+            <a class="close" href="#">Yopish ✕</a>
+          </div>
+          <div class="modal-grid">
+            <div>
+              <div class="modal-thumb" style="background-image:url('https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div style="margin-top:10px;color:var(--muted)">Platforma: PC • Janr: Puzzle • Narx: $7.50</div>
+            </div>
+            <div>
+              <p class="muted">Aqliy jumboqlar va fizik asosli bosqichlar.</p>
+              <h4 style="margin-top:12px">Xususiyatlar</h4>
+              <ul class="muted"><li>Puzzle</li><li>Short</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-racing" class="modal">
+        <div class="modal-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0">Apex Racers</h3>
+            <a class="close" href="#">Yopish ✕</a>
+          </div>
+          <div class="modal-grid">
+            <div>
+              <div class="modal-thumb" style="background-image:url('https://images.unsplash.com/photo-1518098268026-4e89f6a3b1c7?auto=format&fit=crop&w=1400&q=60')"></div>
+              <div style="margin-top:10px;color:var(--muted)">Platforma: PC • Janr: Racing • Narx: $19.99</div>
+            </div>
+            <div>
+              <p class="muted">Online poygalar, chempionatlar va avtomobil sozlamalari.</p>
+              <h4 style="margin-top:12px">Xususiyatlar</h4>
+              <ul class="muted"><li>Custom Cars</li><li>Leaderboards</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- contact/footer -->
+      <footer id="contact">
+        <div>© 2025 GameHub — Demo sahifa. Barcha rasm va nomlar misol uchun ishlatilgan.</div>
+        <div class="muted">Savollar? <a href="mailto:hello@example.com" style="color:var(--accent);text-decoration:none">hello@example.com</a></div>
+      </footer>
+
+    </main>
+  </div>
+</body>
+</html>
